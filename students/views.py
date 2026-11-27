@@ -102,20 +102,36 @@ def student_list(request):
 
 @login_required
 def student_detail(request, student_id):
+    student = get_object_or_404(Student, id=student_id)
 
-    student = get_object_or_404(
-        Student,
-        id=student_id
-    )
+    attendance_records = student.attendance_records.all()
 
-    return render(
-        request,
-        'student_detail.html',
-        {
-            'student': student
-        }
-    )
+    total_days = attendance_records.count()
 
+    present_days = attendance_records.filter(
+        status='Present'
+    ).count()
+
+    absent_days = attendance_records.filter(
+        status='Absent'
+    ).count()
+
+    if total_days > 0:
+        attendance_percentage = round(
+            (present_days / total_days) * 100, 2
+        )
+    else:
+        attendance_percentage = 0
+
+    context = {
+        'student': student,
+        'total_days': total_days,
+        'present_days': present_days,
+        'absent_days': absent_days,
+        'attendance_percentage': attendance_percentage,
+    }
+
+    return render(request, 'student_detail.html', context)
 
 @login_required
 def edit_student(request, student_id):
